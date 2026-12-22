@@ -1,6 +1,6 @@
 # Create the self-signed certificate in Personal (My)
 $cert = New-SelfSignedCertificate `
-    -DnsName "bdms-test.nicholls.edu" `
+    -DnsName "iis.server.edu" `
     -CertStoreLocation "Cert:\LocalMachine\My" `
     -FriendlyName "AppEnhancer SSO Certificate" `
     -KeyAlgorithm RSA `
@@ -11,7 +11,7 @@ $cert = New-SelfSignedCertificate `
     -NotAfter (Get-Date).AddYears(10)
 
 # Export the certificate (public key only)
-$cerPath = "$env:TEMP\AppEnhancer-SSO.cer"
+$cerPath = "$env:TEMP\IIS-SSO.cer"
 Export-Certificate -Cert $cert -FilePath $cerPath
 
 # Import into Trusted Root Certification Authorities
