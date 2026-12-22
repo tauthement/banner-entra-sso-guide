@@ -34,7 +34,7 @@ DO NOT include the BEGIN CERTIFICATE and END CERTIFICATE lines.
 <md:SingleLogoutService Location="https://login.microsoftonline.com/entra-tenant-id/saml2" Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"/>
 <!-- Replace the URL in the Location attribute with the URL labeled as "Logout URL" in the "Set up <Entra App Name>" section (box 4) of the Entra SAML Configuration.  -->
 <md:SingleLogoutService Location="https://login.microsoftonline.com/entra-tenant-id/saml2" Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"/>
-<md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameidformat:unspecified</md:NameIDFormat>
+<md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:unspecified</md:NameIDFormat>
 <!-- Replace the URL in the Location attribute with the URL labeled as "Login URL" in the "Set up <Entra App Name>" section (box 4) of the Entra SAML Configuration.  -->
 <md:SingleSignOnService Location="https://login.microsoftonline.com/entra-tenant-id/saml2" Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"/>
 <!-- Replace the URL in the Location attribute with the URL labeled as "Login URL" in the "Set up <Entra App Name>" section (box 4) of the Entra SAML Configuration.  -->
