@@ -52,13 +52,13 @@
 	* [Configuring SSOManager](#configuring-ssomanager)
     * [Configuring the Tomcat Session Timeout for SSB8](#configuring-the-tomcat-session-timeout-for-banner-8-self-service)
 	* [Update GUACONF](#update-guaconf)
-* [AppXtender (Banner Document Management)](#appxtender-banner-document-managment)
+* [AppXtender (Banner Document Management)](#appxtender-banner-document-management)
     * [Task List for AppXtender](#task-list-for-appxtender)
 	* [Configuring Entra for AppXtender](#configuring-entra-for-appxtender)
 	* [PKCS #12 Keystore File](#pkcs-12-keystore-file)
 	* [Configuring AppXtender](#configuring-appxtender)
 	* [Configuring SSO Integration with Banner Admin Pages and AppXtender](#configuring-sso-integration-with-banner-admin-pages-and-appxtender)
-* [AppEnahncer (Banner Document Management)](#appenhancer-banner-document-management)
+* [AppEnhancer (Banner Document Management)](#appenhancer-banner-document-management)
     * [Task List for AppEnhancer](#task-list-for-appenhancer)
     * [Configuring Entra for AppEnhancer Web Access](#configuring-entra-for-appenhancer-web-access)
     * [Configuring Entra for AppEnhancer Admin](#configuring-entra-for-appenhancer-admin)
@@ -92,7 +92,7 @@ Formerly called Microsoft Azure Active Directory (Azure AD), Microsoft Entra is 
 5. In the popup, enter a name for your application.
 6. In the `What are you looking to do with your application?` section, choose `Integrate any other application you don't find in the gallery (Non-gallery)`. This will allow you to create an application capable of using SAML.
 7. Click Create.
-8. Add users and groups allowed to authentication:
+8. Add users and groups allowed to authenticate:
 	1. Within the Enterprise Application menu, click on `Users and groups`.
 	2. Click `Add user/group`.
 	3. On the `Add Assignment` page, click on `None selected` under `Users and groups`.
@@ -146,7 +146,7 @@ Formerly called Microsoft Azure Active Directory (Azure AD), Microsoft Entra is 
 
 ### Creating a Sign-In Frequency Conditional Access Policy
 
-A Conditional Access policy will need to be configured for the sign-in frequency in Banner apps to avoid getting errors such as “Invalid username/password” or “Session Initialization Failed”. When you configure your AppNav, Banner Admin Pages, and Banner Self-Services apps, you should set the variable called `maxAuthenticationAge` (in seconds) to match the timeout period you set here. For example, 1 hour = 3600 seconds. The `maxAuthenticationAge` variable should not be higher or lower than the timeout period set in Entra or you will get the aforementioned errors. The current default session period for Entra is 90 days. The lowest amount of time you can set is one hour. For the sake of this documentation, I will use a 12-hour sign-in frequency. By setting it to 12 hours, users should only have to login once a work day on a device and not be over burdened with multi-factor authentication. 
+A Conditional Access policy will need to be configured for the sign-in frequency in Banner apps to avoid getting errors such as “Invalid username/password” or “Session Initialization Failed”. When you configure your AppNav, Banner Admin Pages, and Banner Self-Service apps, you should set the variable called `maxAuthenticationAge` (in seconds) to match the timeout period you set here. For example, 1 hour = 3600 seconds. The `maxAuthenticationAge` variable should not be higher or lower than the timeout period set in Entra or you will get the aforementioned errors. The current default session period for Entra is 90 days. The lowest amount of time you can set is one hour. For the sake of this documentation, I will use a 12-hour sign-in frequency. By setting it to 12 hours, users should only have to login once a work day on a device and not be overburdened with multi-factor authentication. 
 
 Please note that this value will be separate from the Tomcat session timeout period and the Banner application session timeout period. The SAML token lifetime and application session timeout period are different and ideally, the SAML token lifetime should last longer than the application session timeout period. By having a longer SAML token lifetime, the application session can expire and free up memory on the server. When a user needs to access the application after the session timeout cookie expires but while the SAML token is still valid, the user will be automatically logged in using SSO.
 
@@ -327,7 +327,7 @@ Please refer to the [Creating Keystores](#creating-keystores) section to learn h
 
 #### Service Provider XML Metadata File for Banner 9 Self-Service Apps and Application Navigator
 
-Copy the service provider XML metadata file found in the `examples` directory of this project. Modify it according to the instructions in the [Creating a Service Provider XML Metadata File](#creating-a-service-provider-xml-metadata-file) instructions in this guide. 
+Copy the service provider XML metadata file found in the `examples` directory of this project. Modify it according to the [Creating a Service Provider XML Metadata File](#creating-a-service-provider-xml-metadata-file) instructions in this guide. 
 
 The file will need to be stored on the same server as your application and be readable by Tomcat. For example, I stored the file at `/u01/app/tomcat/saml` and made the `tomcat` user and group the owner of the directory and the files within it. I store the identity provider XML metadata and Java keystore files in there as well.
 
@@ -339,7 +339,7 @@ This file should be stored in the same location as the service provider XML meta
 
 #### Application Groovy File
     
-Each of these apps are configured using a .groovy file. If you've ever deployed a SSB 9 app, you should be familiar with these. A [sample file](/examples/StudentSelfService_configuration.groovy) based on Student Self-Service's config file can be found in the [examples](/examples/) directory of this project.
+Each of these apps is configured using a .groovy file. If you've ever deployed a SSB 9 app, you should be familiar with these. A [sample file](/examples/StudentSelfService_configuration.groovy) based on Student Self-Service's config file can be found in the [examples](/examples/) directory of this project.
 
 The following settings will be broken down by the sections within the .groovy file.
 
@@ -383,7 +383,7 @@ This will make sure that CAS is disabled. It is important to only have one singl
     * Refer to the passwords you stored when you created the keystore.
     * Ex. `grails.plugin.springsecurity.saml.keyManager.storePass = 'keystore-password'`
 * `grails.plugin.springsecurity.saml.keyManager.passwords`
-    * Use an associative array with the alias of the certificate within the Java keystore as the key and the certificate's signing key password.
+    * Use an associative array with the alias of the certificate within the Java keystore as the key and the certificate's signing key password as the value.
     * Ex. `grails.plugin.springsecurity.saml.keyManager.passwords = ['certificate-alias':'signing-key-password']`
 * `grails.plugin.springsecurity.saml.keyManager.defaultKey`
     * Set to the `certificate-alias` from the previous step.
@@ -454,7 +454,7 @@ This setting is often configured using the `web.xml` file found in Tomcat's `con
 2. Open `GUACONF`.
 3. Select the Application ID of the Banner 9 Self-Service you are configuring.
     
-    ex. `SSS` for Student Self-Serivce
+    ex. `SSS` for Student Self-Service
 4. Click `OK`.
 5. On the Configurations tab, set the `defaultWebSessionTimeout` value to an integer in the amount of seconds.
     
@@ -480,7 +480,7 @@ Due to Application Navigator and Admin Pages needing to store a third-party cook
 
 Google Chrome now blocks third-party cookies by default to limit cross-site tracking. A third-party cookie is any cookie that does not belong to a server using the same domain as your Application Navigator server. For instance, a cookie from server2.univ.edu would be a first-party cookie if your Application Navigator server is appnav-test.univ.edu since it uses the same domain (univ.edu). A cookie from login.microsoftonline.com does not use the univ.edu domain, so it would be considered a third-party cookie. 
 
-When you load a form in Application Navigator, App Nav attempts to load Admin Pages in an inline frame, which contacts login.microsoftonline.com to verify that the user is logged in to Entra. When Entra tries to store a third-party cookie from login.microsoftonline.com, Application Navigator will not finish loading the Admin Pages form due to the Chrome blocking third-party cookies. This usually results in an error that states "Authentication Failed / Problem in external authentication service" or "Service Invocation Failed".
+When you load a form in Application Navigator, App Nav attempts to load Admin Pages in an inline frame, which contacts login.microsoftonline.com to verify that the user is logged in to Entra. When Entra tries to store a third-party cookie from login.microsoftonline.com, Application Navigator will not finish loading the Admin Pages form due to Chrome blocking third-party cookies. This usually results in an error that states "Authentication Failed / Problem in external authentication service" or "Service Invocation Failed".
 
 To fix this, we must set Google Chrome to allow Application Navigator to load third-party cookies.
 
@@ -585,7 +585,7 @@ Use the following settings for creating an app in Entra:
 
 ### Configuring Tomcat's Cookie Settings
 
-When Application Navigator opens a form in Admin Pages, it loads the Admin Pages site within an inline frame. This is considered a cross-site request if Admin Pages is installed on a different server than Application Navigator. Just like any other SSO site, Admin Pages must go through the SSO flow to ensure the user is authenticated. This is mostly an invisible process since you are already logged in to Entra by logging in to Application Navigator. Duing this process, the browser stores a cookie from login.microsoftonline.com, which is considered a third-party cookie since it does not originate from the Application Navigator server. 
+When Application Navigator opens a form in Admin Pages, it loads the Admin Pages site within an inline frame. This is considered a cross-site request if Admin Pages is installed on a different server than Application Navigator. Just like any other SSO site, Admin Pages must go through the SSO flow to ensure the user is authenticated. This is mostly an invisible process since you are already logged in to Entra by logging in to Application Navigator. During this process, the browser stores a cookie from login.microsoftonline.com, which is considered a third-party cookie since it does not originate from the Application Navigator server. 
 
 Recent versions of browsers have become stricter about cross-site requests and third-party cookies due to privacy concerns. By default, [browsers will assume the SameSite attribute of Lax on cookies](https://hacks.mozilla.org/2020/08/changes-to-samesite-cookie-behavior/), which restricts usage of inline frames and third-party cookies. To get around this, we must configure the Admin Pages Tomcat server to send cookies with the SameSite attribute set to None, which allows for both cross-site and same site requests. 
 
@@ -593,7 +593,7 @@ To ensure that Admin Pages and Entra loads properly within Application Navigator
 
 While this setting allows the site to work in Google Chrome and Microsoft Edge, it breaks compatibility with Mozilla Firefox. However, this may change in the future. 
 
-Configuring this component requires editing `context.xml` and `web.xml`, which can both be found in the `conf` directory of your Tomcat install. Make sure to restart Tomcat after editing these files for the change to take affect.
+Configuring this component requires editing `context.xml` and `web.xml`, which can both be found in the `conf` directory of your Tomcat install. Make sure to restart Tomcat after editing these files for the change to take effect.
 
 More info can be found at Ellucian's knowledge base in [Article 000049779](https://elluciansupport.service-now.com/customer_center?id=kb_article_view&sysparm_article=000049779).
 
@@ -694,7 +694,7 @@ Please note that anytime you make changes to the SAML settings in ESM, you will 
 
 #### Configuring the Admin Pages and Access Management Session Timeout
 
-Admin Pages and Access Management must be configured to have a application session timeout that is a little bit higher than Application Navigator's session timeout. Setting it a little bit higher will account for the logout timer that Application Navigator shows after a user has been idle for the amount of time set in Application Navigator's `seamless.sessiontimeout` setting in GUACONF.
+Admin Pages and Access Management must be configured to have an application session timeout that is a little bit higher than Application Navigator's session timeout. Setting it a little bit higher will account for the logout timer that Application Navigator shows after a user has been idle for the amount of time set in Application Navigator's `seamless.sessiontimeout` setting in GUACONF.
 
 A good way to figure out how long you should set the Tomcat session timeout is to use the following formula. More info on the `seamless.*` settings can be found in the [Application Navigator documentation](https://resources.elluciancloud.com/bundle/banner_appnav_acn_use/page/r_configuration.html). For example, in my environment I use 260 minutes for the session timeout since I have Application Navigator set to have a 4-hour idle session timeout and a 5 minute session timeout notification. (240 minutes + 5 minutes + 15 minutes)
 
@@ -704,7 +704,7 @@ session-timeout = seamless.sessionTimeout + seamless.sessionTimeoutNotification 
 
 ##### web.xml
 
-The `web.xml` file can be found can be found in the `WEB-INF` directory of the deployed BannerAdmin.ws and BannerAccessMgmt.ws directories. I have not found a way to edit this file before deployment with ESM so what I normally do is allow the WAR file to deploy, stop Tomcat, edit the `web.xml` file, then restart Tomcat. Please note that this setting only determines the session timeout for the Tomcat session, not the SAML token lifetime. 
+The `web.xml` file can be found in the `WEB-INF` directory of the deployed BannerAdmin.ws and BannerAccessMgmt.ws directories. I have not found a way to edit this file before deployment with ESM so what I normally do is allow the WAR file to deploy, stop Tomcat, edit the `web.xml` file, then restart Tomcat. Please note that this setting only determines the session timeout for the Tomcat session, not the SAML token lifetime. 
 
 1. Open `BannerAdmin.ws/WEB-INF/web.xml` or `BannerAccessMgmt.ws/WEB-INF/web.xml`.
 2. Find the `<session-config>` element.
@@ -792,7 +792,7 @@ Please refer to the [Creating Keystores](#creating-keystores) section to learn h
 
 ### Service Provider XML Metadata File for Banner 8 Self-Service
 
-Copy the service provider XML metadata file found in the `examples` directory of this project. Modify it according to the instructions in the [Creating a Service Provider XML Metadata File](#creating-a-service-provider-xml-metadata-file) instructions in this guide. 
+Copy the service provider XML metadata file found in the `examples` directory of this project. Modify it according to the [Creating a Service Provider XML Metadata File](#creating-a-service-provider-xml-metadata-file) instructions in this guide. 
 
 Store this file locally to be used in the [Configuring SSOManager](#configuring-ssomanager) section.
 
@@ -885,7 +885,7 @@ Self-Service Banner 8's session timeout is configured using Tomcat's own `web.xm
     </session-config>
     ```
 
-4. Restart the Tomcat server once you are doing editing for the setting to apply.
+4. Restart the Tomcat server once you are done editing for the setting to apply.
 
 ### Update GUACONF
 
@@ -907,7 +907,7 @@ Self-Service Banner 8's session timeout is configured using Tomcat's own `web.xm
             * Modify the URL and port to point to your server.
 6. Click `Save`.
 
-## AppXtender (Banner Document Managment)
+## AppXtender (Banner Document Management)
 
 OpenText AppXtender is an application that integrates with Banner Document Management. As of version 23, the app was renamed to AppEnhancer. The following setup is referred to as "BDM SSO" by Ellucian and will work up to version 24.4 of AppEnhancer, but please be aware that ["BDM SSO" support is deprecated](https://elluciansupport.service-now.com/customer_center?sys_kb_id=ca1c26a7c337a65488a01d63e40131b0&id=kb_article_view) as of August 21, 2025. For instructions on using the new built-in SSO support for AppEnhancer, please refer to the [AppEnhancer (Banner Document Management) section](#appenhancer-banner-document-management).
 
@@ -947,7 +947,7 @@ Please refer to the [Creating a PKCS #12 version of the Java Keystore](#creating
 1. When creating the Entra application, add the following URL as the “Reply URL (Assertion Consumer Service URL)”. Modify as needed for your server.
     * Ex. `https://appxtender.univ.edu/AppXtender/BdmSamlSso`
 2. Install the BDM SSO Files.
-    * This is already well covered by Ellucian in their documentation. Please visit the [this link](https://resources.elluciancloud.com/bundle/banner_bdm_acn_install/page/t_install_bdm_sso_files.html) for more information.
+    * This is already well covered by Ellucian in their documentation. Please visit [this link](https://resources.elluciancloud.com/bundle/banner_bdm_acn_install/page/t_install_bdm_sso_files.html) for more information.
     * Follow the Ellucian documentation to edit the “Login.cshtml” and “Index.cshtml” file. 
 3. Copy the PFX keystore to the AppXtender install location.
 4. Locate the `bdm.sso.config` file within the AppXtender install location. Edit the following tags:
@@ -1033,7 +1033,7 @@ I have included a Powershell script in the [scripts](scripts/) directory of this
 
 #### Export the Certificate Public Key
 
-1. Open the Certificates apps in Windows.
+1. Open the Certificates app in Windows.
 2. Under Personal > Certificates, find the certificate with `AppEnhancer SSO Certificate` as the Friendly Name.
 3. Right click, go to `All Tasks` > `Export…`
 4. Click `Next`.
@@ -1092,7 +1092,7 @@ I have included a Powershell script in the [scripts](scripts/) directory of this
 
 ### Configuring AppEnhancer Web Access
 
-AppEnhancer Web Access' SAML configuration is done in the `web.config` file. It can be found in the application directory. For example, you may find this file at `C:\inetpub\wwwroot\AppEnhancer\web.config`. Open this file in a text editor. IIS must be restarted for any changed to take effect.
+AppEnhancer Web Access' SAML configuration is done in the `web.config` file. It can be found in the application directory. For example, you may find this file at `C:\inetpub\wwwroot\AppEnhancer\web.config`. Open this file in a text editor. IIS must be restarted for any changes to take effect.
 
 1. Find the `<externalAuth>` element.
     1. Uncomment the entire `<externalAuth>` element.
@@ -1153,7 +1153,7 @@ Before a user can login to AppEnhancer Admin, they must be added as a user to th
 
 #### Edit AppEnhancer Admin's Configuration File
 
-AppEnhancer Admin's SAML configuration is done in the `web.config` file. It can be found in the application directory. For example, you may find this file at `C:\inetpub\wwwroot\AppEnhancerAdmin\web.config`. Open this file in a text editor. IIS must be restarted for any changed to take effect.
+AppEnhancer Admin's SAML configuration is done in the `web.config` file. It can be found in the application directory. For example, you may find this file at `C:\inetpub\wwwroot\AppEnhancerAdmin\web.config`. Open this file in a text editor. IIS must be restarted for any changes to take effect.
 
 1. Find the `<externalAuth>` element.
     1. Uncomment the entire `<externalAuth>` element.

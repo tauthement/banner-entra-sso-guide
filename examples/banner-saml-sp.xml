@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML confirguration. -->
+<!-- Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML configuration. -->
 <md:EntityDescriptor xmlns:md="urn:oasis:names:tc:SAML:2.0:metadata" ID="entra-app-entity-id" entityID="entra-app-entity-id">
 <md:SPSSODescriptor AuthnRequestsSigned="false" WantAssertionsSigned="true" protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
 <md:KeyDescriptor use="signing">
@@ -30,20 +30,20 @@ DO NOT include the BEGIN CERTIFICATE and END CERTIFICATE lines.
 </ds:X509Data>
 </ds:KeyInfo>
 </md:KeyDescriptor>
-<!-- 1) Modify the URL to point the Banner app you are setting up.
-	 2) Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML confirguration. -->
+<!-- 1) Modify the URL to point to the Banner app you are setting up.
+	 2) Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML configuration. -->
 <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://server.univ.edu:8443/SelfServiceApp/saml/SingleLogout/alias/entra-app-entity-id"/>
-<!-- 1) Modify the URL to point the Banner app you are setting up.
-	 2) Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML confirguration. -->
+<!-- 1) Modify the URL to point to the Banner app you are setting up.
+	 2) Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML configuration. -->
 <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://server.univ.edu:8443/SelfServiceApp/saml/SingleLogout/alias/entra-app-entity-id"/>
 <md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:emailAddress</md:NameID-Format>
 <md:NameID-Format>urn:oasis:names:tc:SAML:2.0:nameidformat:transient</md:NameID-Format>
 <md:NameID-Format>urn:oasis:names:tc:SAML:2.0:nameidformat:persistent</md:NameID-Format>
 <md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:unspecified</md:NameID-Format>
 <md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:X509SubjectName</md:NameID-Format>
-<!-- Modify the URL to point the Banner app you are setting up. -->
+<!-- Modify the URL to point to the Banner app you are setting up. -->
 <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://server.univ.edu:8443/SelfServiceApp/saml/SSO/alias/entra-app-entity-id" index="0" isDefault="true"/>
-<!-- Modify the URL to point the Banner app you are setting up. -->
+<!-- Modify the URL to point to the Banner app you are setting up. -->
 <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:profiles:holder-of-key:SSO:browser" Location="https://server.univ.edu:8443/SelfServiceApp/saml/SSO/alias/entra-app-entity-id" hoksso:ProtocolBinding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" index="2" xmlns:hoksso="urn:oasis:names:tc:SAML:2.0:profiles:holder-of-key:SSO:browser"/>
 </md:SPSSODescriptor>
 </md:EntityDescriptor>
