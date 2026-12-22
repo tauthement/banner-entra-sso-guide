@@ -173,8 +173,8 @@ This file will only be used for the applications. You do not need to import this
 3. Run the following command:
 	
 	```
-	keytool -genkey -keyalg RSA -alias banner-saml-sp
-			-keystore samlkeystore.jks -validity 9999
+	keytool -genkey -keyalg RSA -alias banner-saml-sp \
+			-keystore samlkeystore.jks -validity 9999 \
 			-keysize 2048 -storetype JKS -sigalg SHA256withRSA
 	```
 4. Store the Java keystore on your server in a directory that is readable by the operating system user that runs the Tomcat application.
@@ -188,8 +188,8 @@ This version of the self-signed certificate will be used for Banner AppXtender. 
 1. Convert the JKS file to a PFX file using the following command:
 
 	```
-	keytool -importkeystore -srckeystore samlkeystore.jks 
-	 		-srcstoretype JKS -deststoretype PKCS12 
+	keytool -importkeystore -srckeystore samlkeystore.jks \
+	 		-srcstoretype JKS -deststoretype PKCS12 \
 			-destkeystore samlkeystore.pfx
 	```
 2. You will need to enter the destination and source keystore passwords. This keystore and password will only be used in the AppXtender configuration file.
@@ -201,7 +201,7 @@ This is a two-step process. You will first need to export the public certificate
 1. Export the public certificate using the following command:
 	
 	```
-	keytool -export -alias banner-saml-sp 
+	keytool -export -alias banner-saml-sp \
 		-keystore samlkeystore.jks -file banner-saml-sp.pem
 	```
 2. A file named `banner-saml-sp.pem` will be created.
