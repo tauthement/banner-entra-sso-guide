@@ -16,7 +16,7 @@
 * [Creating a Service Provider XML Metadata File](#creating-a-service-provider-xml-metadata-file)
 * [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file)
 	* [Banner 9 Self-Service Apps and Application Navigator IDP XML Metadata File](#banner-9-self-service-apps-and-application-navigator-idp-xml-metadata-file)
-	* [Banner Admin Pages, Banner Access Management, AppXtender/AppEnhancer, and Banner 8 Self-Service](#banner-admin-pages-banner-access-management-and-banner-8-self-service-idp-xml-metadata-file)
+	* [Banner Admin Pages, Banner Access Management, and Banner 8 Self-Service IDP XML Metadata File](#banner-admin-pages-banner-access-management-and-banner-8-self-service-idp-xml-metadata-file)
 * [Banner 9 Self-Service Apps and Application Navigator](#banner-9-self-service-apps-and-application-navigator)
     * [Task List for Banner 9 Self-Service Apps and Application Navigator](#task-list-for-banner-9-self-service-apps-and-application-navigator)
 	* [Configuring Entra for Banner 9 Self-Service Apps and Application Navigator](#configuring-entra-for-banner-9-self-service-apps-and-application-navigator)
@@ -107,7 +107,7 @@ Formerly called Microsoft Azure Active Directory (Azure AD), Microsoft Entra is 
 			* Ex. `banner-stuss-test-sp`
 		* Enter the ACS (Assertion Consumer Service) URL of your Banner app in the `Reply URL` field. 
 			* Below is just an example. Each Banner app section will include more specific examples. Please check the respective section instead of copying this one. Replace `entity-id` with the Entity ID entered in the “Identifier” field.
-			* **NOTE:** Do not add `/alias/*entity-id*` to the ACS URL for Banner Admin Pages and Banner Access Management.
+			* **NOTE:** Do not add `/alias/*entity-id*` to the ACS URL for Banner Admin Pages, Banner Access Management, and SSOManager (Banner 8 Self-Service).
             * Application Navigator and Self-Service 9 applications:
                 * Ex. `https://server.univ.edu:8443/StudentSelfService/saml/SSO/alias/*entity-id*`
             * Banner Admin Pages and Banner Access Management:
@@ -116,6 +116,8 @@ Formerly called Microsoft Azure Active Directory (Azure AD), Microsoft Entra is 
 			* Modify the URL and port to point to your server.
 		* Enter a URL in the `Logout URL` field. This URL will be used to send data to the app in the event of a Single Logout (SLO) being triggered. If you don't use SLO, you may ignore this field. The URL will follow the example below. Replace `entity-id` with the Entity ID entered in the “Identifier” field. Below is just an example. Each Banner app section will include more specific examples.
 			* Ex. `https://server.univ.edu:8443/StudentSelfService/saml/SingleLogout/alias/*entity-id*`
+			* **NOTE:** Do not add `/alias/*entity-id*` to the Logout URL for Banner Admin Pages, Banner Access Management, and SSOManager (Banner 8 Self-Service).
+				* Ex. `https://server.univ.edu:8443/BannerAdmin.ws/saml/SingleLogout`
 		* Click Save
 	* **Box 2 - Attributes & Claims**
 		* Click Edit at the top right of the `Attributes & Claims` box.
@@ -146,7 +148,7 @@ Formerly called Microsoft Azure Active Directory (Azure AD), Microsoft Entra is 
 
 ### Creating a Sign-In Frequency Conditional Access Policy
 
-A Conditional Access policy will need to be configured for the sign-in frequency in Banner apps to avoid getting errors such as “Invalid username/password” or “Session Initialization Failed”. When you configure your AppNav, Banner Admin Pages, and Banner Self-Service apps, you should set the variable called `maxAuthenticationAge` (in seconds) to match the timeout period you set here. For example, 1 hour = 3600 seconds. The `maxAuthenticationAge` variable should not be higher or lower than the timeout period set in Entra or you will get the aforementioned errors. The current default session period for Entra is 90 days. The lowest amount of time you can set is one hour. For the sake of this documentation, I will use a 12-hour sign-in frequency. By setting it to 12 hours, users should only have to login once a work day on a device and not be overburdened with multi-factor authentication. 
+A Conditional Access policy will need to be configured for the sign-in frequency in Banner apps to avoid getting errors such as “Invalid username/password” or “Session Initialization Failed”. When you configure your AppNav, Banner Admin Pages, and Banner Self-Service apps, you should set the variable called `maxAuthenticationAge` (in seconds) to match the timeout period you set here. For example, 12 hours = 43200 seconds. Set `maxAuthenticationAge` to the same value as the timeout period set in Entra. If it is lower, Entra may send a sign-in that the application considers too old, which causes the aforementioned errors. The current default session period for Entra is 90 days. Although Entra allows a sign-in frequency as low as one hour, use a value greater than one hour because Ellucian recommends that the application's SAML token lifetime be greater than Entra's, which is 1 hour by default. For the sake of this documentation, I will use a 12-hour sign-in frequency. By setting it to 12 hours, users should only have to login once a work day on a device and not be overburdened with multi-factor authentication. 
 
 Please note that this value will be separate from the Tomcat session timeout period and the Banner application session timeout period. The SAML token lifetime and application session timeout period are different and ideally, the SAML token lifetime should last longer than the application session timeout period. By having a longer SAML token lifetime, the application session can expire and free up memory on the server. When a user needs to access the application after the session timeout cookie expires but while the SAML token is still valid, the user will be automatically logged in using SSO.
 
@@ -196,7 +198,7 @@ This version of the self-signed certificate will be used for Banner AppXtender. 
 
 ### Exporting the Service Provider Public Certificate
 
-This is a two-step process. You will first need to export the public certificate of the signing key from the Java keystore. Then you will need to convert the public certificate to X.509 format. 
+This is a two-step process. You will first need to export the public certificate of the signing key from the Java keystore. Then you will need to convert the public certificate to Base64-encoded (PEM) format. 
 
 1. Export the public certificate using the following command:
 	
@@ -204,8 +206,8 @@ This is a two-step process. You will first need to export the public certificate
 	keytool -export -alias banner-saml-sp \
 		-keystore samlkeystore.jks -file banner-saml-sp.pem
 	```
-2. A file named `banner-saml-sp.pem` will be created.
-3. Convert the PEM file to X.509 format using the following command:
+2. A file named `banner-saml-sp.pem` will be created. Despite the `.pem` extension, this file is in binary DER format.
+3. Convert the file to Base64-encoded (PEM) format using the following command:
 	
 	```
 	keytool -printcert -rfc -file banner-saml-sp.pem > banner-saml-sp.crt
@@ -226,11 +228,13 @@ This is a two-step process. You will first need to export the public certificate
     * `<md:SingleLogoutService>`
         * In both `<md:SingleLogoutService>` elements, edit the `Location` attributes to the same URL. Use the following example and modify it for the application you are configuring. Replace `entity-id` with the app's entity ID.
         * Ex. `https://server.univ.edu:8443/StudentSelfService/saml/SingleLogout/alias/*entity-id*`
+        * **NOTE:** Do not add `/alias/*entity-id*` to the URL for Banner Admin Pages, Banner Access Management, and SSOManager (Banner 8 Self-Service).
+            * Ex. `https://server.univ.edu:8443/BannerAdmin.ws/saml/SingleLogout`
         * The URL is case-sensitive.
         * Modify the URL and port to point to your server.
     * `<md:AssertionConsumerService>`
         * In both `<md:AssertionConsumerService>` elements, edit the `Location` attributes to the same URL. Use the following example and modify it for the application you are configuring.
-        * **NOTE:** Do not add `/alias/*entity-id*` to the ACS URL for Banner Admin Pages and Banner Access Management.
+        * **NOTE:** Do not add `/alias/*entity-id*` to the ACS URL for Banner Admin Pages, Banner Access Management, and SSOManager (Banner 8 Self-Service).
         * Application Navigator and Self-Service 9 applications:
             * Ex. `https://server.univ.edu:8443/StudentSelfService/saml/SSO/alias/*entity-id*`
         * Banner Admin Pages and Banner Access Management:
@@ -261,7 +265,7 @@ In my testing, these apps support using the "Federation Metadata XML" file that 
 ### Banner Admin Pages, Banner Access Management, and Banner 8 Self-Service IDP XML Metadata File
 
 1. Download the [sample identity provider XML metadata file](/examples/banner-saml-idp.xml) from this project's [examples](/examples/) directory.
-2. To edit this file, you will need the identity provider PEM certificate that was downloaded during the “Box 3 - SAML Configuration” section of the Entra application setup. You will also need the URLs from “Box 4 - Set up *Entra App Name*”.
+2. To edit this file, you will need the identity provider PEM certificate that was downloaded during the “Box 3 - SAML Certificates” section of the Entra application setup. You will also need the URLs from “Box 4 - Set up *Entra App Name*”.
 3. Edit the following elements in the XML file.
     * `<md:EntityDescriptor>`
         * Change the “entityID” attribute to match the “Microsoft Entra Identifier” from the Entra SAML setup in “Box 4 - Set up *Entra App Name*”. This URL will start with sts.windows.net and include your Entra tenant ID.
@@ -292,6 +296,7 @@ The following Banner 9 Self-Service apps have been tested with these instruction
 - [ ] [Create an Identity Provider XML File](#identity-provider-xml-metadata-file-for-banner-9-self-service-apps-and-application-navigator)
 - [ ] [Configure the App's Groovy File](#application-groovy-file)
 - [ ] [Configure the App's Session Timeout](#configuring-session-timeouts-for-banner-9-self-service-apps-and-application-navigator)
+- [ ] [Configure Tomcat's Cookie Settings](#configuring-tomcats-cookie-settings) (only for apps loaded within Application Navigator)
 - [ ] [Whitelist Application Navigator in Google Chrome](#whitelisting-application-navigator-in-google-chrome)
 - [ ] [Whitelist Application Navigator in Mozilla Firefox](#whitelisting-application-navigator-in-mozilla-firefox)
 - [ ] [Configure macOS Safari for Application Navigator](#configuring-macos-safari-for-application-navigator)
@@ -333,7 +338,7 @@ The file will need to be stored on the same server as your application and be re
 
 #### Identity Provider XML Metadata File for Banner 9 Self-Service Apps and Application Navigator
 
-For the Banner 9 Self-Service apps and Application Navigator, I had luck with using the "Federation Metadata XML" file downloaded from Entra. Please see the [Banner 9 Self-Service Apps and Application Navigator](#banner-9-self-service-apps-and-application-navigator) section of [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file) for more instructions. If those files don't work for you, please try manually creating the identity provider XML metadata file using the sample file in the `examples` directory of this project.
+For the Banner 9 Self-Service apps and Application Navigator, I had luck with using the "Federation Metadata XML" file downloaded from Entra. Please see the [Banner 9 Self-Service Apps and Application Navigator IDP XML Metadata File](#banner-9-self-service-apps-and-application-navigator-idp-xml-metadata-file) section of [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file) for more instructions. If those files don't work for you, please try manually creating the identity provider XML metadata file using the sample file in the `examples` directory of this project.
 
 This file should be stored in the same location as the service provider XML metadata file and Java keystore.
 
@@ -391,7 +396,7 @@ This will make sure that CAS is disabled. It is important to only have one singl
 * `grails.plugin.springsecurity.saml.maxAuthenticationAge`
     * This value sets the SAML token lifetime of the application. Set this value to be equal to the [Sign-In Frequency Conditional Access Policy](#creating-a-sign-in-frequency-conditional-access-policy). 
         * Entra's [default SAML token lifetime](https://learn.microsoft.com/en-us/entra/identity-platform/configurable-token-lifetimes#token-lifetime-policies-for-access-saml-and-id-tokens) is 1 hour. This is separate from the application's SAML token lifetime, which you are configuring here.
-        * According to [this Ellucian guide](https://elluciansupport.service-now.com/customer_center?sys_kb_id=b85a1214c34d56986f99f8da050131e0&id=kb_article_view), "the SAML token lifetime setting for Banner applications should be greater than the IdP (Identity Provider) SAML token lifetime setting." Therefore, you must set the SAML token lifetime for any application to be greater than 1 hour.
+        * According to [this Ellucian guide](https://elluciansupport.service-now.com/customer_center?sys_kb_id=b85a1214c34d56986f99f8da050131e0&id=kb_article_view), "the SAML token lifetime setting for Banner applications should be greater than the IdP (Identity Provider) SAML token lifetime setting." Since Entra's default is 1 hour, set both `maxAuthenticationAge` and the sign-in frequency policy to the same value, greater than 1 hour.
     * A few examples: 3600 seconds = 1 hour, 14400 seconds = 4 hours, 43200 seconds = 12 hours
     * Ex. `grails.plugin.springsecurity.saml.maxAuthenticationAge = 43200`
 * `grails.plugin.springsecurity.saml.metadata.sp.file`
@@ -587,11 +592,9 @@ Use the following settings for creating an app in Entra:
 
 When Application Navigator opens a form in Admin Pages, it loads the Admin Pages site within an inline frame. This is considered a cross-site request if Admin Pages is installed on a different server than Application Navigator. Just like any other SSO site, Admin Pages must go through the SSO flow to ensure the user is authenticated. This is mostly an invisible process since you are already logged in to Entra by logging in to Application Navigator. During this process, the browser stores a cookie from login.microsoftonline.com, which is considered a third-party cookie since it does not originate from the Application Navigator server. 
 
-Recent versions of browsers have become stricter about cross-site requests and third-party cookies due to privacy concerns. By default, [browsers will assume the SameSite attribute of Lax on cookies](https://hacks.mozilla.org/2020/08/changes-to-samesite-cookie-behavior/), which restricts usage of inline frames and third-party cookies. To get around this, we must configure the Admin Pages Tomcat server to send cookies with the SameSite attribute set to None, which allows for both cross-site and same site requests. 
+Recent versions of browsers have become stricter about cross-site requests and third-party cookies due to privacy concerns. By default, [browsers will assume the SameSite attribute of Lax on cookies](https://hacks.mozilla.org/2020/08/changes-to-samesite-cookie-behavior/), which restricts usage of inline frames and third-party cookies. To get around this, we must configure [Tomcat's Cookie Processor Component](https://tomcat.apache.org/tomcat-10.0-doc/config/cookie-processor.html) on the Tomcat server to send cookies with the SameSite attribute set to None, which allows for both cross-site and same site requests. This only needs to be configured on Tomcat servers where the apps will be loaded within Application Navigator (ie. Banner Admin Pages, Employee SSB, Finance SSB, or any of the other SSB apps).
 
-To ensure that Admin Pages and Entra loads properly within Application Navigator, you must configure [Tomcat's Cookie Processor Component](https://tomcat.apache.org/tomcat-9.0-doc/config/cookie-processor.html). This only needs to be configured on the Tomcat server hosting Banner Admin Pages.
-
-While this setting allows the site to work in Google Chrome and Microsoft Edge, it breaks compatibility with Mozilla Firefox. However, this may change in the future. 
+This setting works in Google Chrome and Microsoft Edge. Mozilla Firefox also requires [an exception for Application Navigator](#whitelisting-application-navigator-in-mozilla-firefox). 
 
 Configuring this component requires editing `context.xml` and `web.xml`, which can both be found in the `conf` directory of your Tomcat install. Make sure to restart Tomcat after editing these files for the change to take effect.
 
@@ -639,7 +642,7 @@ Ex. `/u02/esmshare/BANNER9WAR/saml_configuration`
 
 #### Identity Provider XML Metadata File for Banner Admin Pages and Banner Access Management
 
-Banner Admin Pages and Banner Access Management cannot use the "Federation Metadata XML" file downloaded from Entra, in my testing. Instead, you must use the sample XML metadata file from the `examples` directory of this project. Please see the [Banner Admin Pages, Banner Access Management, AppXtender/AppEnhancer, and Banner 8 Self-Service IDP XML Metadata File](#banner-admin-pages-banner-access-management-and-banner-8-self-service-idp-xml-metadata-file) section of [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file) for more instructions.
+Banner Admin Pages and Banner Access Management cannot use the "Federation Metadata XML" file downloaded from Entra, in my testing. Instead, you must use the sample XML metadata file from the `examples` directory of this project. Please see the [Banner Admin Pages, Banner Access Management, and Banner 8 Self-Service IDP XML Metadata File](#banner-admin-pages-banner-access-management-and-banner-8-self-service-idp-xml-metadata-file) section of [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file) for more instructions.
 
 This file should be stored in the same location as the service provider XML metadata file if you are using ESM. Make sure it is readable by ESM. 
 
@@ -668,7 +671,7 @@ Please note that anytime you make changes to the SAML settings in ESM, you will 
     * `Identity Service Url`
         * This field is only for CAS users. Leave this field empty since Entra will be using SAML.
     * `SAML Configuration Files Directory (full path, Jobsub)`
-        * Enter the full path to the directory where the service provider metadata, identity provider metadata, and keystore files reside. This is usually on the Jobsub server.
+        * Enter the full path to the directory where the service provider metadata and identity provider metadata files reside on the JobSub server.
         * Ex. `/u02/esmshare/BANNER9WAR/saml_configuration`
     * `SAML Service Provider Metadata File Name`
         * Enter the filename of the service provider metadata file. Only the filename is needed, not the full path.
@@ -694,7 +697,7 @@ Please note that anytime you make changes to the SAML settings in ESM, you will 
 
 #### Configuring the Admin Pages and Access Management Session Timeout
 
-Admin Pages and Access Management must be configured to have an application session timeout that is a little bit higher than Application Navigator's session timeout. Setting it a little bit higher will account for the logout timer that Application Navigator shows after a user has been idle for the amount of time set in Application Navigator's `seamless.sessiontimeout` setting in GUACONF.
+Admin Pages and Access Management must be configured to have an application session timeout that is a little bit higher than Application Navigator's session timeout. Setting it a little bit higher will account for the logout timer that Application Navigator shows after a user has been idle for the amount of time set in Application Navigator's `seamless.sessionTimeout` setting in GUACONF.
 
 A good way to figure out how long you should set the Tomcat session timeout is to use the following formula. More info on the `seamless.*` settings can be found in the [Application Navigator documentation](https://resources.elluciancloud.com/bundle/banner_appnav_acn_use/page/r_configuration.html). For example, in my environment I use 260 minutes for the session timeout since I have Application Navigator set to have a 4-hour idle session timeout and a 5 minute session timeout notification. (240 minutes + 5 minutes + 15 minutes)
 
@@ -719,7 +722,7 @@ The `web.xml` file can be found in the `WEB-INF` directory of the deployed Banne
 
 #### Configuring the Admin Pages and Access Management SAML Token Lifetime
 
-To prevent mismatched SAML token ages amongst apps, you must configure the `maxAuthenticationAge` property of Banner Admin Pages and Banner Access Management. This should be the same value used for Application Navigator's `maxAuthenticationAge` property within the SAML config. Just like the web.xml
+To prevent mismatched SAML token ages amongst apps, you must configure the `maxAuthenticationAge` property of Banner Admin Pages and Banner Access Management. This should be the same value used for Application Navigator's `maxAuthenticationAge` property within the SAML config.
 
 1. Open `BannerAdmin.ws/WEB-INF/applicationContext.xml` or `BannerAccessMgmt.ws/WEB-INF/applicationContext.xml`
 2. Find the bean with `id="webSSOprofileConsumer"`
@@ -798,7 +801,7 @@ Store this file locally to be used in the [Configuring SSOManager](#configuring-
 
 ### Identity Provider XML Metadata File for Banner 8 Self-Service
 
-The "Federation Metadata XML" metadata file downloaded from Entra did not work with SSOManager when I tested it. Instead, I used the sample identity provider XML metadata file found in the `examples` directory of this project. Please see the [Banner Admin Pages, Banner Access Management, AppXtender/AppEnhancer, and Banner 8 Self-Service IDP XML Metadata File](#banner-admin-pages-banner-access-management-and-banner-8-self-service-idp-xml-metadata-file) section of [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file) for more instructions.
+The "Federation Metadata XML" metadata file downloaded from Entra did not work with SSOManager when I tested it. Instead, I used the sample identity provider XML metadata file found in the `examples` directory of this project. Please see the [Banner Admin Pages, Banner Access Management, and Banner 8 Self-Service IDP XML Metadata File](#banner-admin-pages-banner-access-management-and-banner-8-self-service-idp-xml-metadata-file) section of [Creating an Identity Provider XML Metadata File](#creating-an-identity-provider-xml-metadata-file) for more instructions.
 
 Store this file to be used in the [Configuring SSOManager](#configuring-ssomanager) section.
 
@@ -810,7 +813,7 @@ Store this file to be used in the [Configuring SSOManager](#configuring-ssomanag
     ```
     jar xvf ssomanager.war
     ```
-3. Copy the Java keystore to the `ssomanager/WEB-INF/classes` directory and rename it to samlKeystore.jks (with an uppercase K)
+3. Copy the Java keystore to the `WEB-INF/classes` directory and rename it to samlKeystore.jks (with an uppercase K)
 
     ```
     cp samlkeystore.jks WEB-INF/classes/samlKeystore.jks
@@ -818,7 +821,7 @@ Store this file to be used in the [Configuring SSOManager](#configuring-ssomanag
     * Overwrite the old file when prompted.
     * **NOTE:** If you don't want to rename the file, just edit the filename in the securityContext.xml file.
 4. Edit the `securityContext.xml` file.
-    * Find the bean with `id=”keyManager”`
+    * Find the bean with `id="keyManager"`
         * Edit the following info surrounded in brackets. Remove the brackets.
         
             ```xml
@@ -833,14 +836,14 @@ Store this file to be used in the [Configuring SSOManager](#configuring-ssomanag
                     <constructor-arg type="java.lang.String" value="[certificate-alias]"/>
                 </bean>
             ```
-5. In `securityContext.xml`, find the bean with `class=”org.springframework.security.saml.metadata.ExtendedMetadata”`.
-    * Edit the property with `name=”signingKey”`. 
+5. In `securityContext.xml`, find the bean with `class="org.springframework.security.saml.metadata.ExtendedMetadata"`.
+    * Edit the property with `name="signingKey"`. 
     * Set the value attribute to the certificate alias. Remove the brackets.
 
         ```xml
         <property name="signingKey" value="[certificate-alias]"/>
         ```
-6. In `securityContext.xml`, find the bean with `id=”webSSOprofileConsumer”`.
+6. In `securityContext.xml`, find the bean with `id="webSSOprofileConsumer"`.
     * This will set the SAML token lifetime.
     * Replace with the following lines and set the `maxAuthenticationAge` value (in seconds) to match your [Entra sign-in frequency policy](#creating-a-sign-in-frequency-conditional-access-policy).
 
@@ -849,8 +852,7 @@ Store this file to be used in the [Configuring SSOManager](#configuring-ssomanag
             <property name="maxAuthenticationAge" value="43200" />
         </bean>
         ```
-7. Copy the identity provider XML metadata file to the `ssomanager/WEB-INF/classes` directory.
-    * The “Federation Metadata XML” file from the Entra SAML configuration site will work here.
+7. Copy the identity provider XML metadata file to the `WEB-INF/classes` directory.
 8. Rename the identity provider XML metadata file to `idp-metadata.xml` and overwrite the old file.
 
     ```
@@ -1015,7 +1017,7 @@ AppEnhancer natively supports a few SSO protocols like SAML2, CAS, and ADFS. For
 - [ ] [Configure AppEnhancer Web Access](#configuring-appenhancer-web-access)
 - [ ] [Configure AppEnhancer Admin](#configuring-appenhancer-admin)
 - [ ] [Migrate Existing BDM SSO Users to AppEnhancer SSO](#migrate-existing-bdm-sso-users-to-appenhancer-sso)
-- [ ] [Configure SSO Integration with Banner Admin Pages and AppEnhancer](#configuring-sso-integration-with-banner-admin-pages-and-appxtender)
+- [ ] [Configure SSO Integration with Banner Admin Pages and AppEnhancer](#configure-sso-integration-with-banner-admin-pages-and-appenhancer)
 
 ### Creating the AppEnhancer SSO Certificate
 
@@ -1027,8 +1029,8 @@ Using the server's SSL certificate is also an option. However, do note that you 
 
 I have included a Powershell script in the [scripts](scripts/) directory of this repository called [iis_self_signed_cert.ps1](scripts/iis_self_signed_cert.ps1). The purpose of this script is to create a self-signed certificate that lasts for 10 years. This prevents having to worry about updating the certificate every year when the server SSL certificate expires. The script first creates a self-signed certificate in the Personal certificate store and also makes a copy of the certificate to the Trusted Root Certification Authorities certificate store so it can be trusted. Otherwise, AppEnhancer will give an error about trusting the private key.
 
-1. Open PowerShell.
-2. Run the `iis_self_signed_cert.ps1` script found in the [scripts](scripts/) directory of this repository.
+1. Open PowerShell as an Administrator.
+2. Edit the `iis_self_signed_cert.ps1` script found in the [scripts](scripts/) directory of this repository. Replace `iis.server.edu` with the hostname of your AppEnhancer server, then run the script.
 3. After running the command, the certificate Thumbprint will be printed to the screen. Save this thumbprint for the [Configuring AppEnhancer Web Access](#configuring-appenhancer-web-access) and [Configuring AppEnhancer Admin](#configuring-appenhancer-admin) sections.
 
 #### Export the Certificate Public Key
@@ -1071,7 +1073,7 @@ I have included a Powershell script in the [scripts](scripts/) directory of this
     * Leave empty.
 * Include the following attribute:
     * `UDC_IDENTIFIER`
-    * `username`
+    * `username` (use the Entra attribute which matches usernames in AppEnhancer)
 
 ### Configuring Entra for AppEnhancer Admin
 
@@ -1123,7 +1125,7 @@ AppEnhancer Web Access' SAML configuration is done in the `web.config` file. It 
         * clientCertificateThumbprint
             * This is the self-signed certificate thumbprint that was generated from the PowerShell script. If you ran the PowerShell script during this install, you may still have it on hand. Otherwise use the next step to get the thumbprint.
             * If needed, get the `AppEnhancer SSO Certificate` thumbprint by opening the Certificates app in Windows. 
-                * Navigate to `Personal` > `Certificate`.
+                * Navigate to `Personal` > `Certificates`.
                 * Double click on the cert with the Friendly Name of `AppEnhancer SSO Certificate`.
                 * Go to the `Details` tab.
                 * Scroll down to the `Thumbprint` field.
@@ -1133,9 +1135,10 @@ AppEnhancer Web Access' SAML configuration is done in the `web.config` file. It 
             * `false`
         * ignoreGroups
             * `true`
-3. Save the file.
-4. Restart IIS.
-5. Test the SSO login by going to the app URL and clicking the SAML2 link or using the [SSO direct link](#direct-linking-to-appenhancer).
+3. Set the `WxCryptoKey` key to the same value as the Single Sign-On Key in `EXAINST`. See [Configure SSO Integration with Banner Admin Pages and AppEnhancer](#configure-sso-integration-with-banner-admin-pages-and-appenhancer).
+4. Save the file.
+5. Restart IIS.
+6. Test the SSO login by going to the app URL and clicking the SAML2 link or using the [SSO direct link](#direct-linking-to-appenhancer).
 
 ### Configuring AppEnhancer Admin
 
@@ -1182,7 +1185,7 @@ AppEnhancer Admin's SAML configuration is done in the `web.config` file. It can 
         * clientCertificateThumbprint
             * This is the self-signed certificate thumbprint that was generated from the PowerShell script. If you ran the PowerShell script during this install, you may still have it on hand. Otherwise use the next step to get the thumbprint.
             * If needed, get the `AppEnhancer SSO Certificate` thumbprint by opening the Certificates app in Windows. 
-                * Navigate to `Personal` > `Certificate`
+                * Navigate to `Personal` > `Certificates`
                 * Double click on the cert with the Friendly Name of `AppEnhancer SSO Certificate`.
                 * Go to the `Details` tab.
                 * Scroll down to the `Thumbprint` field.
@@ -1190,9 +1193,10 @@ AppEnhancer Admin's SAML configuration is done in the `web.config` file. It can 
             * **NOTE:** This is a self-signed cert that is valid for 10 years. So you won’t need to update it for a while. If you're using the server's SSL certificate, it will need to be updated when it expires, which is usually every year.
         * isCasServer
             * `false`
-3. Save the file.
-4. Restart IIS.
-5. Test the SSO login by going to the app URL and clicking the SAML2 link.
+3. Set the `WxCryptoKey` key to the same value as the Single Sign-On Key in `EXAINST`. See [Configure SSO Integration with Banner Admin Pages and AppEnhancer](#configure-sso-integration-with-banner-admin-pages-and-appenhancer).
+4. Save the file.
+5. Restart IIS.
+6. Test the SSO login by going to the app URL and clicking the SAML2 link.
 
 ### Migrate Existing BDM SSO Users to AppEnhancer SSO
 
@@ -1207,7 +1211,7 @@ If you are migrating from BDM SSO to AppEnhancer SSO, you must update the AE_LOG
     * Ex. `https://server.univ.edu/AppEnhancer/ISubmitQuery.aspx?ExternalLogin&ssoProvider=SAML2`
 3. Set the SSO Mapping to `External User ID`.
 4. Set the Single Sign-On Key to a password of your choosing. This will need to be used for the `WxCryptoKey` key in both AppEnhancer Web Access and AppEnhancer Admin's web.config files.
-4. Click `Save`.
+5. Click `Save`.
 
 ### Direct Linking to AppEnhancer
 
