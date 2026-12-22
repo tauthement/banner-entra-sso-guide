@@ -397,7 +397,7 @@ This will make sure that CAS is disabled. It is important to only have one singl
 * `grails.plugin.springsecurity.saml.metadata.sp.file`
     * Set to the file location, on the server, of your service provider XML metadata file created earlier. 
     * **NOTE:** You **do not** need to prepend it with `file:`.
-    * Ex. `grails.plugin.springsecurity.saml.metadata.sp.file = /u01/app/tomcat/saml/banner-stuss-test-sp.xml`
+    * Ex. `grails.plugin.springsecurity.saml.metadata.sp.file = "/u01/app/tomcat/saml/banner-stuss-test-sp.xml"`
 * `grails.plugin.springsecurity.saml.metadata.providers`
     * Set to the file location, on the server, of your identity provider XML metadata file created earlier.
     * This is an associative array. The key should be `eis` and the value set to the file location.
@@ -405,7 +405,7 @@ This will make sure that CAS is disabled. It is important to only have one singl
 * `grails.plugin.springsecurity.saml.metadata.defaultIdp`
     * Set this to the entity ID of the identity provider (Entra). 
     * This URL can be found in the “Set up *Entra App Name*” box of the Entra SAML setup as the `Microsoft Entra Identifier`. The URL will start with `https://sts.windows.net` and include your Entra tenant ID.
-    * Ex. `grails.plugin.springsecurity.saml.metadata.defaultIdp = https://sts.windows.net/*entra-tenant-id*/`
+    * Ex. `grails.plugin.springsecurity.saml.metadata.defaultIdp = "https://sts.windows.net/*entra-tenant-id*/"`
 * `grails.plugin.springsecurity.saml.metadata.sp.defaults`
     * This is an associative array of settings for the service provider.
     * `local`
