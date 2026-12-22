@@ -808,12 +808,12 @@ Store this file to be used in the [Configuring SSOManager](#configuring-ssomanag
 2. Unpack the WAR file using the following command:
 
     ```
-    java xvf ssomanager.war
+    jar xvf ssomanager.war
     ```
 3. Copy the Java keystore to the `ssomanager/WEB-INF/classes` directory and rename it to samlKeystore.jks (with an uppercase K)
 
     ```
-    cp samlkeystore.jks ssomanager/WEB-INF/classes/samlKeystore.jks
+    cp samlkeystore.jks WEB-INF/classes/samlKeystore.jks
     ```
     * Overwrite the old file when prompted.
     * **NOTE:** If you don't want to rename the file, just edit the filename in the securityContext.xml file.
