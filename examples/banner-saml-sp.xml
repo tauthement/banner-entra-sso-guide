@@ -36,11 +36,11 @@ DO NOT include the BEGIN CERTIFICATE and END CERTIFICATE lines.
 <!-- 1) Modify the URL to point to the Banner app you are setting up.
 	 2) Replace "entra-app-entity-id" with the Entra application's entity ID setup in "Basic SAML Configuration" section of the SAML configuration. -->
 <md:SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://server.univ.edu:8443/SelfServiceApp/saml/SingleLogout/alias/entra-app-entity-id"/>
-<md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:emailAddress</md:NameID-Format>
-<md:NameID-Format>urn:oasis:names:tc:SAML:2.0:nameidformat:transient</md:NameID-Format>
-<md:NameID-Format>urn:oasis:names:tc:SAML:2.0:nameidformat:persistent</md:NameID-Format>
-<md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:unspecified</md:NameID-Format>
-<md:NameID-Format>urn:oasis:names:tc:SAML:1.1:nameidformat:X509SubjectName</md:NameID-Format>
+<md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress</md:NameIDFormat>
+<md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</md:NameIDFormat>
+<md:NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:persistent</md:NameIDFormat>
+<md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified</md:NameIDFormat>
+<md:NameIDFormat>urn:oasis:names:tc:SAML:1.1:nameid-format:X509SubjectName</md:NameIDFormat>
 <!-- Modify the URL to point to the Banner app you are setting up. -->
 <md:AssertionConsumerService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://server.univ.edu:8443/SelfServiceApp/saml/SSO/alias/entra-app-entity-id" index="0" isDefault="true"/>
 <!-- Modify the URL to point to the Banner app you are setting up. -->
